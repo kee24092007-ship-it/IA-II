@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Statistical Methods Study Guide</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --green-light:#e8f5e9;--green-mid:#a5d6a7;--green-dark:#388e3c;
+  --green-text:#1b5e20;--white:#fff;--card:#ffffffee;
+  --shadow:0 2px 16px rgba(56,142,60,0.10);
+  --nav-h:60px;
+}
+body{background:#d4edda;font-family:'Segoe UI',sans-serif;color:#1b3a1f;min-height:100vh;overflow-x:hidden}
+canvas#leaves-bg{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+nav{position:fixed;top:0;left:0;width:100%;height:var(--nav-h);background:#2e7d32ee;backdrop-filter:blur(6px);display:flex;align-items:center;gap:4px;padding:0 18px;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,0.15)}
+nav button{background:none;border:none;color:#c8e6c9;font-size:13px;padding:8px 12px;border-radius:6px;cursor:pointer;transition:all .2s;white-space:nowrap}
+nav button:hover,nav button.active{background:#ffffff25;color:#fff}
+nav .nav-right{margin-left:auto;display:flex;gap:6px}
+.page{display:none;padding:calc(var(--nav-h)+24px) 24px 40px;min-height:100vh;position:relative;z-index:1}
+.page.active{display:block}
+.hero{background:linear-gradient(135deg,#2e7d32dd,#66bb6add);color:#fff;padding:36px 32px;border-radius:16px;margin-bottom:28px;position:relative;overflow:hidden}
+.hero h1{font-size:28px;font-weight:700;margin-bottom:8px}
+.hero p{font-size:15px;opacity:.92;max-width:600px;line-height:1.7}
+.facts-hero{background:linear-gradient(135deg,#1b5e20ee,#2e7d32ee,#43a047dd);border-radius:20px;padding:32px 36px 28px;margin-bottom:28px;position:relative;overflow:hidden;box-shadow:0 8px 32px rgba(27,94,32,0.25)}
+.facts-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;background:rgba(255,255,255,0.05);border-radius:50%}
+.facts-hero::after{content:'';position:absolute;bottom:-30px;left:-30px;width:120px;height:120px;background:rgba(255,255,255,0.04);border-radius:50%}
+.facts-label{color:#a5d6a7;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.facts-ticker-wrap{min-height:90px;display:flex;align-items:center;position:relative;z-index:1}
+.facts-ticker{color:#fff;font-size:17px;line-height:1.75;font-weight:500;opacity:0;transform:translateY(12px);transition:opacity .5s ease,transform .5s ease;max-width:780px}
+.facts-ticker.visible{opacity:1;transform:translateY(0)}
+.facts-ticker .fact-topic{display:inline-block;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:#c8e6c9;font-size:11px;font-weight:700;padding:2px 10px;border-radius:20px;margin-right:10px;vertical-align:middle;letter-spacing:.5px}
+.facts-dots{display:flex;gap:7px;margin-top:18px;position:relative;z-index:1}
+.facts-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.3);cursor:pointer;transition:all .3s}
+.facts-dot.active{background:#fff;width:22px;border-radius:4px}
+.card{background:var(--card);border-radius:14px;padding:24px;margin-bottom:22px;box-shadow:var(--shadow);border:1px solid #c8e6c9}
+.card h2{color:#2e7d32;font-size:20px;margin-bottom:12px;border-bottom:2px solid #a5d6a7;padding-bottom:8px}
+.card h3{color:#388e3c;font-size:16px;margin:16px 0 8px}
+.card p,.card li{font-size:14px;line-height:1.75;color:#1b3a1f}
+.card ul,.card ol{padding-left:20px}
+.formula-box{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:10px;padding:16px;margin:12px 0;font-family:'Courier New',monospace;font-size:14px;color:#1b5e20;overflow-x:auto}
+.formula-box .label{font-family:'Segoe UI',sans-serif;font-size:12px;color:#388e3c;font-weight:600;margin-bottom:6px}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px}
+th{background:#2e7d32;color:#fff;padding:10px 12px;text-align:left}
+td{padding:9px 12px;border-bottom:1px solid #c8e6c9}
+tr:nth-child(even) td{background:#f1f8f1}
+.step{background:#f1f8f1;border-left:4px solid #388e3c;padding:14px 16px;margin:10px 0;border-radius:0 8px 8px 0}
+.step .sn{font-weight:700;color:#2e7d32;margin-bottom:4px}
+.btn{background:#2e7d32;color:#fff;border:none;padding:10px 22px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;transition:all .2s;margin:4px}
+.btn:hover{background:#1b5e20;transform:translateY(-1px)}
+.btn.outline{background:transparent;border:2px solid #2e7d32;color:#2e7d32}
+.btn.outline:hover{background:#2e7d32;color:#fff}
+.btn.amber{background:#f57f17;border-color:#f57f17}
+.btn.amber:hover{background:#e65100}
+.quiz-opt{display:block;background:#f1f8f1;border:2px solid #c8e6c9;padding:12px 16px;border-radius:8px;cursor:pointer;font-size:14px;transition:all .2s;margin:6px 0;text-align:left;width:100%}
+.quiz-opt:hover{border-color:#66bb6a;background:#e8f5e9}
+.quiz-opt.correct{border-color:#2e7d32;background:#c8e6c9;color:#1b5e20;font-weight:600}
+.quiz-opt.wrong{border-color:#c62828;background:#ffebee;color:#c62828}
+.quiz-opt:disabled{cursor:default}
+.score-box{background:#e8f5e9;border:2px solid #66bb6a;border-radius:12px;padding:20px;text-align:center;margin-top:20px}
+.score-box .sc{font-size:36px;font-weight:700;color:#2e7d32}
+.chatbot-container{background:#f9fdf9;border:1px solid #c8e6c9;border-radius:14px;overflow:hidden;max-width:700px;margin:0 auto}
+.chat-header{background:#2e7d32;color:#fff;padding:14px 18px;font-weight:600;font-size:15px;display:flex;align-items:center;gap:10px}
+.chat-dot{width:10px;height:10px;background:#81c784;border-radius:50%;animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.chat-msgs{height:340px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:80%;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.6}
+.msg.bot{background:#e8f5e9;color:#1b3a1f;border-radius:4px 12px 12px 12px;align-self:flex-start}
+.msg.user{background:#2e7d32;color:#fff;border-radius:12px 4px 12px 12px;align-self:flex-end}
+.chat-input{display:flex;border-top:1px solid #c8e6c9;padding:12px}
+.chat-input input{flex:1;border:1px solid #c8e6c9;border-radius:8px;padding:10px 14px;font-size:13px;outline:none;background:#fff}
+.chat-input input:focus{border-color:#66bb6a}
+.chat-input button{background:#2e7d32;color:#fff;border:none;padding:10px 18px;border-radius:8px;margin-left:8px;cursor:pointer;font-size:13px;font-weight:600}
+.quick-btns{display:flex;flex-wrap:wrap;gap:6px;padding:8px 16px;border-top:1px solid #e8f5e9}
+.quick-btn{background:#e8f5e9;border:1px solid #a5d6a7;color:#1b5e20;padding:5px 12px;border-radius:20px;font-size:12px;cursor:pointer;transition:.2s}
+.quick-btn:hover{background:#c8e6c9}
+.progress-bar{height:8px;background:#c8e6c9;border-radius:4px;margin:8px 0}
+.progress-fill{height:100%;background:#2e7d32;border-radius:4px;transition:width .4s}
+.tabs{display:flex;gap:4px;margin-bottom:20px;flex-wrap:wrap}
+.tab{background:#c8e6c9;border:none;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;color:#1b5e20;transition:.2s}
+.tab.active,.tab:hover{background:#2e7d32;color:#fff}
+.tab-content{display:none}.tab-content.active{display:block}
+.notice{background:#fff9c4;border:1px solid #f9a825;border-radius:8px;padding:12px 16px;margin:12px 0;font-size:13px;color:#4a3000}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.info-card{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:10px;padding:16px}
+.info-card h4{color:#2e7d32;font-size:14px;font-weight:700;margin-bottom:8px}
+.info-card p{font-size:13px;line-height:1.6;color:#1b3a1f}
+.home-topic-card{background:var(--card);border:1px solid #c8e6c9;border-radius:14px;padding:22px;cursor:pointer;transition:all .2s;text-align:center}
+.home-topic-card:hover{border-color:#66bb6a;box-shadow:0 4px 20px rgba(56,142,60,.18);transform:translateY(-3px)}
+.home-topic-card .icon{font-size:36px;margin-bottom:12px}
+.home-topic-card h3{color:#2e7d32;font-size:16px;margin-bottom:8px}
+.home-topic-card p{font-size:12px;color:#388e3c}
+.badge{display:inline-block;background:#e8f5e9;color:#2e7d32;border:1px solid #a5d6a7;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600;margin-bottom:10px}
+.save-panel{background:#e8f5e9;border:2px dashed #66bb6a;border-radius:12px;padding:20px;text-align:center}
+@media(max-width:600px){nav{flex-wrap:wrap;height:auto;padding:10px}.page{padding-top:120px}}
+</style>
+</head>
+<body>
+<canvas id="leaves-bg"></canvas>
+
+<nav>
+  <button class="active" onclick="showPage('home')">Home</button>
+  <button onclick="showPage('page-lsdm')">Diff. of Means</button>
+  <button onclick="showPage('page-crd')">CRD/ANOVA</button>
+  <button onclick="showPage('page-ab')">Adams-Bashforth</button>
+  <div class="nav-right">
+    <button onclick="showPage('page-quiz')">Quiz</button>
+    <button onclick="showPage('page-chatbot')">Chatbot</button>
+    <button class="btn amber" style="padding:6px 14px;font-size:13px" onclick="saveProgress()">Save</button>
+    <button class="btn outline" style="padding:6px 14px;font-size:13px;color:#fff;border-color:#fff" onclick="exportPDF()">Export</button>
+  </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="home" class="page active">
+  <div class="facts-hero">
+    <div class="facts-label">💡 Did You Know?</div>
+    <div class="facts-ticker-wrap">
+      <div class="facts-ticker" id="facts-ticker"></div>
+    </div>
+    <div class="facts-dots" id="facts-dots"></div>
+  </div>
+  <div class="grid-2" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-bottom:24px">
+    <div class="home-topic-card" onclick="showPage('page-lsdm')">
+      <div class="icon">📊</div>
+      <h3>Large Sample Difference of Means</h3>
+      <p>Z-test for comparing two population means with large samples (n ≥ 30)</p>
+    </div>
+    <div class="home-topic-card" onclick="showPage('page-crd')">
+      <div class="icon">🧪</div>
+      <h3>CRD – ANOVA</h3>
+      <p>Completely Randomised Design & Analysis of Variance with F-test</p>
+    </div>
+    <div class="home-topic-card" onclick="showPage('page-ab')">
+      <div class="icon">📈</div>
+      <h3>Adams-Bashforth 4th Order</h3>
+      <p>Multi-step predictor-corrector method for solving ODEs numerically</p>
+    </div>
+    <div class="home-topic-card" onclick="showPage('page-quiz')">
+      <div class="icon">🎯</div>
+      <h3>Topic Quiz</h3>
+      <p>Test your understanding across all three topics with scored quizzes</p>
+    </div>
+  </div>
+  <div class="save-panel">
+    <p style="font-size:14px;color:#2e7d32;font-weight:600;margin-bottom:10px">Your progress is auto-saved in this browser session</p>
+    <button class="btn" onclick="saveProgress()">Save Progress Now</button>
+    <button class="btn outline" style="color:#2e7d32" onclick="exportPDF()">Export as PDF</button>
+  </div>
+</div>
+
+<!-- PAGE: LARGE SAMPLE DIFFERENCE OF MEANS -->
+<div id="page-lsdm" class="page">
+  <div class="hero">
+    <div class="badge">Topic 1 · 8 marks each criterion</div>
+    <h1>Large Sample Difference of Means</h1>
+    <p>Testing whether two large independent samples come from populations with equal means using the Z-test statistic.</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('lsdm','concept')">Concept</button>
+    <button class="tab" onclick="switchTab('lsdm','formula')">Formulae</button>
+    <button class="tab" onclick="switchTab('lsdm','procedure')">Procedure</button>
+    <button class="tab" onclick="switchTab('lsdm','example')">Worked Example</button>
+  </div>
+
+  <div id="lsdm-concept" class="tab-content active card">
+    <h2>Conceptual Understanding</h2>
+    <p>When comparing two groups (e.g., students taught by Method A vs Method B), we want to know: <strong>Is the difference in their average scores statistically significant, or could it be due to random chance?</strong></p>
+    <div class="grid-2" style="margin-top:16px">
+      <div class="info-card">
+        <h4>When to use this test</h4>
+        <p>Sample sizes n₁ ≥ 30 and n₂ ≥ 30 (large samples). Populations can be non-normal by CLT. Samples are independent.</p>
+      </div>
+      <div class="info-card">
+        <h4>Null vs Alternative Hypothesis</h4>
+        <p>H₀: μ₁ = μ₂ (no difference). H₁: μ₁ ≠ μ₂ (two-tailed) or μ₁ > μ₂ (one-tailed)</p>
+      </div>
+      <div class="info-card">
+        <h4>Central Limit Theorem basis</h4>
+        <p>For large n, the sampling distribution of (X̄₁ − X̄₂) is approximately Normal, allowing us to use Z critical values.</p>
+      </div>
+      <div class="info-card">
+        <h4>Decision rule</h4>
+        <p>If |Z_calc| > Z_critical → Reject H₀ (significant difference exists). Otherwise → Fail to reject H₀.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="lsdm-formula" class="tab-content card">
+    <h2>Mathematical Formulation</h2>
+    <div class="formula-box"><div class="label">Test Statistic (Z)</div>Z = (X̄₁ − X̄₂) / SE</div>
+    <div class="formula-box"><div class="label">Standard Error (known σ)</div>SE = √(σ₁²/n₁ + σ₂²/n₂)</div>
+    <div class="formula-box"><div class="label">Standard Error (unknown σ, use s)</div>SE = √(s₁²/n₁ + s₂²/n₂)</div>
+    <div class="formula-box"><div class="label">Pooled SE (when σ₁ = σ₂ = σ)</div>SE = σ × √(1/n₁ + 1/n₂)</div>
+    <h3>Critical Values (Z)</h3>
+    <table>
+      <thead><tr><th>Level of Significance (α)</th><th>Two-tailed Z</th><th>One-tailed Z</th></tr></thead>
+      <tbody>
+        <tr><td>5% (0.05)</td><td>±1.96</td><td>±1.645</td></tr>
+        <tr><td>1% (0.01)</td><td>±2.576</td><td>±2.326</td></tr>
+        <tr><td>10% (0.10)</td><td>±1.645</td><td>±1.28</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div id="lsdm-procedure" class="tab-content card">
+    <h2>Step-by-Step Procedure</h2>
+    <div class="step"><div class="sn">Step 1 – State hypotheses</div>Write H₀: μ₁ = μ₂ and H₁: μ₁ ≠ μ₂ (or directional). Specify α (usually 5%).</div>
+    <div class="step"><div class="sn">Step 2 – Identify given data</div>Note n₁, n₂, X̄₁, X̄₂, σ₁ or s₁, σ₂ or s₂ from the problem.</div>
+    <div class="step"><div class="sn">Step 3 – Compute SE</div>Calculate Standard Error using the appropriate formula (known/unknown σ).</div>
+    <div class="step"><div class="sn">Step 4 – Calculate Z</div>Z_calc = (X̄₁ − X̄₂) / SE. Keep 4 decimal places.</div>
+    <div class="step"><div class="sn">Step 5 – Find Z critical</div>From the standard normal table, get Z_α/2 for two-tailed or Z_α for one-tailed.</div>
+    <div class="step"><div class="sn">Step 6 – Compare and conclude</div>If |Z_calc| > Z_critical, reject H₀ and state conclusion in context of the problem.</div>
+    <div class="notice">Viva tip: Always write your conclusion in plain language — e.g., "There is sufficient evidence at 5% level of significance to conclude that the two population means differ."</div>
+  </div>
+
+  <div id="lsdm-example" class="tab-content card">
+    <h2>Worked Example</h2>
+    <p>Two factories produce bolts. Factory A: n₁=100, X̄₁=10.2mm, σ₁=2mm. Factory B: n₂=150, X̄₂=10.5mm, σ₂=2.5mm. Test at 5% level if there is a significant difference in mean bolt length.</p>
+    <div class="step"><div class="sn">Step 1</div>H₀: μ₁ = μ₂, H₁: μ₁ ≠ μ₂ (two-tailed, α = 0.05)</div>
+    <div class="step"><div class="sn">Step 2</div>n₁=100, X̄₁=10.2, σ₁=2; n₂=150, X̄₂=10.5, σ₂=2.5</div>
+    <div class="step"><div class="sn">Step 3</div>SE = √(4/100 + 6.25/150) = √(0.04 + 0.0417) = √0.0817 = 0.2858</div>
+    <div class="step"><div class="sn">Step 4</div>Z = (10.2 − 10.5) / 0.2858 = −0.3/0.2858 = <strong>−1.049</strong></div>
+    <div class="step"><div class="sn">Step 5</div>Z_critical (5%, two-tailed) = ±1.96</div>
+    <div class="step"><div class="sn">Step 6</div>|−1.049| = 1.049 &lt; 1.96 → <strong>Fail to reject H₀.</strong> No significant difference in mean bolt lengths at 5% level.</div>
+    <div style="margin-top:16px">
+      <h3>Interactive Calculator</h3>
+      <div class="grid-2">
+        <div><label style="font-size:13px;color:#2e7d32">X̄₁: <input type="number" id="xbar1" value="10.2" style="width:80px;padding:5px;border:1px solid #c8e6c9;border-radius:6px;margin-left:6px"></label></div>
+        <div><label style="font-size:13px;color:#2e7d32">X̄₂: <input type="number" id="xbar2" value="10.5" style="width:80px;padding:5px;border:1px solid #c8e6c9;border-radius:6px;margin-left:6px"></label></div>
+        <div><label style="font-size:13px;color:#2e7d32">σ₁: <input type="number" id="sig1" value="2" style="width:80px;padding:5px;border:1px solid #c8e6c9;border-radius:6px;margin-left:6px"></label></div>
+        <div><label style="font-size:13px;color:#2e7d32">σ₂: <input type="number" id="sig2" value="2.5" style="width:80px;padding:5px;border:1px solid #c8e6c9;border-radius:6px;margin-left:6px"></label></div>
+        <div><label style="font-size:13px;color:#2e7d32">n₁: <input type="number" id="n1" value="100" style="width:80px;padding:5px;border:1px solid #c8e6c9;border-radius:6px;margin-left:6px"></label></div>
+        <div><label style="font-size:13px;color:#2e7d32">n₂: <input type="number" id="n2" value="150" style="width:80px;padding:5px;border:1px solid #c8e6c9;border-radius:6px;margin-left:6px"></label></div>
+      </div>
+      <button class="btn" style="margin-top:12px" onclick="calcZ()">Calculate Z</button>
+      <div id="z-result" style="margin-top:12px;font-size:14px;color:#1b5e20;font-weight:600"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: CRD / ANOVA -->
+<div id="page-crd" class="page">
+  <div class="hero">
+    <div class="badge">Topic 2 · 8 marks each criterion</div>
+    <h1>Completely Randomised Design (CRD) – ANOVA</h1>
+    <p>ANOVA partitions total variability into between-group and within-group components to test equality of multiple means simultaneously.</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('crd','concept')">Concept</button>
+    <button class="tab" onclick="switchTab('crd','formula')">Formulae</button>
+    <button class="tab" onclick="switchTab('crd','procedure')">Procedure</button>
+    <button class="tab" onclick="switchTab('crd','example')">Worked Example</button>
+  </div>
+
+  <div id="crd-concept" class="tab-content active card">
+    <h2>Conceptual Understanding</h2>
+    <p>CRD is the simplest experimental design where treatments are randomly assigned to experimental units. ANOVA tests H₀: all treatment means are equal against H₁: at least one mean differs — <em>without inflating Type I error</em> by doing many t-tests.</p>
+    <div class="grid-2" style="margin-top:16px">
+      <div class="info-card"><h4>Why not multiple t-tests?</h4><p>With k groups, running k(k−1)/2 pairwise t-tests inflates the overall Type I error rate. ANOVA controls this with a single F-test.</p></div>
+      <div class="info-card"><h4>Assumptions</h4><p>1. Observations are independent. 2. Each group is approximately Normal. 3. Equal variances (homoscedasticity).</p></div>
+      <div class="info-card"><h4>Partitioning variation</h4><p>Total SS = Between SS (treatment effect) + Within SS (random error). The ratio of these gives the F statistic.</p></div>
+      <div class="info-card"><h4>Decision</h4><p>F_calc > F_critical (from table) → Reject H₀ → At least one treatment mean is significantly different.</p></div>
+    </div>
+  </div>
+
+  <div id="crd-formula" class="tab-content card">
+    <h2>Mathematical Formulation</h2>
+    <div class="formula-box"><div class="label">Correction Factor (CF)</div>CF = (Grand Total)² / N = T²/N</div>
+    <div class="formula-box"><div class="label">Total Sum of Squares (TSS)</div>TSS = Σ(all xᵢⱼ²) − CF</div>
+    <div class="formula-box"><div class="label">Sum of Squares Between Treatments (SST)</div>SST = Σ(Tⱼ²/nⱼ) − CF   where Tⱼ = column total, nⱼ = sample size of treatment j</div>
+    <div class="formula-box"><div class="label">Sum of Squares Within / Error (SSE)</div>SSE = TSS − SST</div>
+    <div class="formula-box"><div class="label">Degrees of Freedom</div>df_between = k−1,   df_within = N−k,   df_total = N−1   (k = treatments, N = total obs)</div>
+    <div class="formula-box"><div class="label">Mean Squares</div>MST = SST/(k−1),   MSE = SSE/(N−k)</div>
+    <div class="formula-box"><div class="label">F Statistic</div>F = MST / MSE</div>
+    <h3>ANOVA Table Template</h3>
+    <table>
+      <thead><tr><th>Source</th><th>SS</th><th>df</th><th>MS</th><th>F</th></tr></thead>
+      <tbody>
+        <tr><td>Between (Treatments)</td><td>SST</td><td>k−1</td><td>MST=SST/(k-1)</td><td>MST/MSE</td></tr>
+        <tr><td>Within (Error)</td><td>SSE</td><td>N−k</td><td>MSE=SSE/(N-k)</td><td>—</td></tr>
+        <tr><td><strong>Total</strong></td><td><strong>TSS</strong></td><td><strong>N−1</strong></td><td>—</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div id="crd-procedure" class="tab-content card">
+    <h2>Correct ANOVA Procedure</h2>
+    <div class="step"><div class="sn">Step 1 – Hypotheses</div>H₀: μ₁ = μ₂ = ... = μₖ (all treatment means equal). H₁: At least one mean differs. Set α = 5%.</div>
+    <div class="step"><div class="sn">Step 2 – Compute column totals and grand total</div>Find Tⱼ (sum of each treatment column) and T (grand total). Compute N = total observations.</div>
+    <div class="step"><div class="sn">Step 3 – CF, TSS, SST, SSE</div>Apply formulae in order: CF → TSS → SST → SSE = TSS − SST.</div>
+    <div class="step"><div class="sn">Step 4 – Fill ANOVA table</div>Calculate df, MST, MSE, and F = MST/MSE. Present neatly in table format.</div>
+    <div class="step"><div class="sn">Step 5 – Find F critical</div>Look up F(k−1, N−k) at α=5% from F-distribution table.</div>
+    <div class="step"><div class="sn">Step 6 – Conclude</div>If F_calc > F_tab → Reject H₀. State: "There is a significant difference between treatment means."</div>
+    <div class="notice">Viva tip: Be ready to explain what MSE represents (measure of experimental error) and why a large F-ratio indicates treatment effect.</div>
+  </div>
+
+  <div id="crd-example" class="tab-content card">
+    <h2>Worked Example</h2>
+    <p>Three fertilisers A, B, C are tested on crops. Yields (kg): A: {6,8,7,9}, B: {5,7,6,8}, C: {9,11,10,12}. Test at 5% whether fertilisers differ in effect.</p>
+    <div class="step"><div class="sn">Step 1</div>H₀: μA=μB=μC, H₁: at least one differs. α=0.05, k=3, N=12</div>
+    <div class="step"><div class="sn">Step 2</div>TA=30, TB=26, TC=42, T=98. CF=98²/12=800.33</div>
+    <div class="step"><div class="sn">Step 3</div>Σx²=6²+8²+...+12²=836. TSS=836−800.33=35.67<br>SST=(30²+26²+42²)/4−800.33=(900+676+1764)/4−800.33=835−800.33=34.67<br>SSE=35.67−34.67=1.00</div>
+    <div class="step"><div class="sn">Step 4</div>
+      <table>
+        <thead><tr><th>Source</th><th>SS</th><th>df</th><th>MS</th><th>F</th></tr></thead>
+        <tbody>
+          <tr><td>Between</td><td>34.67</td><td>2</td><td>17.33</td><td>156</td></tr>
+          <tr><td>Within</td><td>1.00</td><td>9</td><td>0.111</td><td>—</td></tr>
+          <tr><td><strong>Total</strong></td><td><strong>35.67</strong></td><td><strong>11</strong></td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="step"><div class="sn">Step 5</div>F_tab(2,9) at 5% = 4.26</div>
+    <div class="step"><div class="sn">Step 6</div>F_calc=156 >> 4.26 → <strong>Reject H₀.</strong> Fertilisers have significantly different effects on yield.</div>
+  </div>
+</div>
+
+<!-- PAGE: ADAMS-BASHFORTH -->
+<div id="page-ab" class="page">
+  <div class="hero">
+    <div class="badge">Topic 3 · 8 marks each criterion</div>
+    <h1>Adams-Bashforth 4th Order Method</h1>
+    <p>A multi-step explicit predictor-corrector method for numerically solving ordinary differential equations, achieving O(h⁵) global accuracy.</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('ab','concept')">Concept</button>
+    <button class="tab" onclick="switchTab('ab','formula')">Formulae</button>
+    <button class="tab" onclick="switchTab('ab','procedure')">Procedure</button>
+    <button class="tab" onclick="switchTab('ab','example')">Worked Example</button>
+  </div>
+
+  <div id="ab-concept" class="tab-content active card">
+    <h2>Conceptual Understanding</h2>
+    <p>Adams-Bashforth uses polynomial interpolation on past function values to <em>predict</em> the next value — it does not require any new function evaluations per step beyond the prediction, making it computationally efficient.</p>
+    <div class="grid-2" style="margin-top:16px">
+      <div class="info-card"><h4>Multi-step vs single-step</h4><p>Unlike Euler or RK4 (which only use current info), AB4 uses the last 4 values of f. This makes it faster but requires a starter method for the first 3 steps.</p></div>
+      <div class="info-card"><h4>Starter method</h4><p>The first 4 values y₀, y₁, y₂, y₃ must be computed using a single-step method such as Runge-Kutta 4th order.</p></div>
+      <div class="info-card"><h4>Predictor role</h4><p>AB4 predicts yₙ₊₁ (called y*ₙ₊₁) using an explicit formula based on fₙ, fₙ₋₁, fₙ₋₂, fₙ₋₃.</p></div>
+      <div class="info-card"><h4>Error order</h4><p>Local truncation error is O(h⁵). Global error is O(h⁴). Higher h → larger error; smaller h → more accurate but more steps.</p></div>
+    </div>
+  </div>
+
+  <div id="ab-formula" class="tab-content card">
+    <h2>Mathematical Formulation</h2>
+    <div class="formula-box"><div class="label">ODE form</div>dy/dx = f(x, y),   y(x₀) = y₀</div>
+    <div class="formula-box"><div class="label">Adams-Bashforth 4th Order Predictor Formula</div>yₙ₊₁* = yₙ + (h/24)[55fₙ − 59fₙ₋₁ + 37fₙ₋₂ − 9fₙ₋₃]</div>
+    <div class="formula-box"><div class="label">Adams-Moulton 4th Order Corrector Formula</div>yₙ₊₁ = yₙ + (h/24)[9fₙ₊₁* + 19fₙ − 5fₙ₋₁ + fₙ₋₂]<br>where fₙ₊₁* = f(xₙ₊₁, yₙ₊₁*)</div>
+    <div class="formula-box"><div class="label">Where</div>fₙ = f(xₙ, yₙ),   xₙ₊₁ = xₙ + h,   h = step size</div>
+    <h3>Coefficients Summary</h3>
+    <table>
+      <thead><tr><th>Method</th><th>fₙ coeff</th><th>fₙ₋₁ coeff</th><th>fₙ₋₂ coeff</th><th>fₙ₋₃ coeff</th></tr></thead>
+      <tbody>
+        <tr><td>AB4 Predictor</td><td>+55</td><td>−59</td><td>+37</td><td>−9</td></tr>
+        <tr><td>AM4 Corrector</td><td>+19 (fₙ)</td><td>−5 (fₙ₋₁)</td><td>+1 (fₙ₋₂)</td><td>+9 (fₙ₊₁*)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div id="ab-procedure" class="tab-content card">
+    <h2>Step-by-Step Procedure</h2>
+    <div class="step"><div class="sn">Step 1 – Identify ODE and initial condition</div>Write f(x,y) = dy/dx. Note x₀, y₀, h, and target x value.</div>
+    <div class="step"><div class="sn">Step 2 – Compute starting values using RK4</div>Use RK4 to find y₁, y₂, y₃ (3 steps). Then compute f₀=f(x₀,y₀), f₁, f₂, f₃.</div>
+    <div class="step"><div class="sn">Step 3 – Apply AB4 Predictor</div>y₄* = y₃ + (h/24)[55f₃ − 59f₂ + 37f₁ − 9f₀]</div>
+    <div class="step"><div class="sn">Step 4 – Compute predicted f value</div>f₄* = f(x₄, y₄*)</div>
+    <div class="step"><div class="sn">Step 5 – Apply AM4 Corrector</div>y₄ = y₃ + (h/24)[9f₄* + 19f₃ − 5f₂ + f₁]</div>
+    <div class="step"><div class="sn">Step 6 – Record and continue</div>Update f₄ = f(x₄, y₄). Shift values and repeat for next step. Build the iteration table.</div>
+    <div class="notice">Viva tip: Explain that the corrector refines the predictor's estimate. One predictor-corrector cycle per step is usually sufficient for engineering accuracy.</div>
+  </div>
+
+  <div id="ab-example" class="tab-content card">
+    <h2>Worked Example</h2>
+    <p>Solve dy/dx = x + y, y(0) = 1, h = 0.1 using Adams-Bashforth 4th order. Find y(0.4).</p>
+    <div class="step"><div class="sn">Setup</div>f(x,y) = x + y. x₀=0, y₀=1, h=0.1. Exact solution: y = 2eˣ − x − 1</div>
+    <div class="step"><div class="sn">Starting values (using RK4)</div>
+      <table>
+        <thead><tr><th>x</th><th>y (RK4)</th><th>f = x+y</th></tr></thead>
+        <tbody>
+          <tr><td>0.0</td><td>1.0000</td><td>1.0000</td></tr>
+          <tr><td>0.1</td><td>1.1103</td><td>1.2103</td></tr>
+          <tr><td>0.2</td><td>1.2428</td><td>1.4428</td></tr>
+          <tr><td>0.3</td><td>1.3997</td><td>1.6997</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="step"><div class="sn">AB4 Predictor for y(0.4)</div>y* = 1.3997 + (0.1/24)[55(1.6997) − 59(1.4428) + 37(1.2103) − 9(1.0000)]<br>= 1.3997 + (0.1/24)[93.48 − 85.13 + 44.78 − 9.00]<br>= 1.3997 + (0.1/24)[44.13]<br>= 1.3997 + 0.1839 = <strong>1.5836</strong></div>
+    <div class="step"><div class="sn">Corrector (AM4)</div>f* = 0.4 + 1.5836 = 1.9836<br>y = 1.3997 + (0.1/24)[9(1.9836) + 19(1.6997) − 5(1.4428) + 1.2103]<br>= 1.3997 + (0.1/24)[17.85 + 32.29 − 7.21 + 1.21]<br>= 1.3997 + 0.1838 = <strong>1.5835</strong></div>
+    <div style="background:#e8f5e9;border:1px solid #66bb6a;border-radius:8px;padding:12px;margin-top:12px">
+      <strong style="color:#2e7d32">Result:</strong> y(0.4) ≈ 1.5835 | Exact: 1.5836 | Error ≈ 0.0001 ✓
+    </div>
+    <div style="margin-top:16px">
+      <button class="btn" onclick="runABSolver()">Run Interactive AB4 Solver</button>
+      <div id="ab-solver-result" style="margin-top:14px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ PAGE -->
+<div id="page-quiz" class="page">
+  <div class="hero">
+    <h1>Topic Quiz – All Three Topics</h1>
+    <p>Test your understanding. Each question is linked to one of the rubric criteria. Score ≥ 80% = Distinction level!</p>
+  </div>
+  <div class="card">
+    <div id="quiz-container"></div>
+    <div id="quiz-nav" style="margin-top:16px"></div>
+  </div>
+</div>
+
+<!-- CHATBOT PAGE -->
+<div id="page-chatbot" class="page">
+  <div class="hero">
+    <h1>Study Assistant Chatbot</h1>
+    <p>Ask anything about the three topics. The bot uses built-in knowledge to answer your questions instantly.</p>
+  </div>
+  <div class="card">
+    <div class="chatbot-container">
+      <div class="chat-header">
+        <div class="chat-dot"></div>
+        Study Bot – Online
+      </div>
+      <div class="chat-msgs" id="chat-msgs"></div>
+      <div class="quick-btns">
+        <button class="quick-btn" onclick="quickAsk('What is the Z-test formula?')">Z-test formula</button>
+        <button class="quick-btn" onclick="quickAsk('Explain ANOVA table')">ANOVA table</button>
+        <button class="quick-btn" onclick="quickAsk('AB4 predictor formula')">AB4 formula</button>
+        <button class="quick-btn" onclick="quickAsk('When to reject H0?')">Reject H₀?</button>
+        <button class="quick-btn" onclick="quickAsk('Difference between CRD and LSD?')">CRD vs LSD</button>
+        <button class="quick-btn" onclick="quickAsk('What is MSE in ANOVA?')">What is MSE?</button>
+      </div>
+      <div class="chat-input">
+        <input type="text" id="chat-in" placeholder="Ask about any topic..." onkeydown="if(event.key==='Enter')sendChat()">
+        <button onclick="sendChat()">Send</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const pages=['home','page-lsdm','page-crd','page-ab','page-quiz','page-chatbot'];
+function showPage(id){
+  pages.forEach(p=>{
+    document.getElementById(p).classList.remove('active');
+  });
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach((b,i)=>{
+    b.classList.remove('active');
+    if(['home','page-lsdm','page-crd','page-ab','page-quiz','page-chatbot'][i]===id)b.classList.add('active');
+  });
+  window.scrollTo(0,0);
+  if(id==='page-quiz')initQuiz();
+  if(id==='page-chatbot')initChat();
+}
+
+function switchTab(prefix,name){
+  const allTabs=document.querySelectorAll(`[id^="${prefix}-"]`);
+  allTabs.forEach(t=>{t.classList.remove('active')});
+  document.getElementById(`${prefix}-${name}`).classList.add('active');
+  const navTabs=document.querySelectorAll(`#page-${prefix==='lsdm'?'lsdm':prefix==='crd'?'crd':'ab'} .tab`);
+  const names=['concept','formula','procedure','example'];
+  navTabs.forEach((t,i)=>{
+    t.classList.remove('active');
+    if(names[i]===name)t.classList.add('active');
+  });
+}
+
+function calcZ(){
+  const xb1=+document.getElementById('xbar1').value;
+  const xb2=+document.getElementById('xbar2').value;
+  const s1=+document.getElementById('sig1').value;
+  const s2=+document.getElementById('sig2').value;
+  const n1v=+document.getElementById('n1').value;
+  const n2v=+document.getElementById('n2').value;
+  const se=Math.sqrt(s1*s1/n1v+s2*s2/n2v);
+  const z=(xb1-xb2)/se;
+  const abs=Math.abs(z);
+  const sig=abs>1.96?'REJECT H₀ – Significant difference (5%)':'FAIL TO REJECT H₀ – No significant difference (5%)';
+  document.getElementById('z-result').innerHTML=
+    `SE = ${se.toFixed(4)} &nbsp;|&nbsp; Z = ${z.toFixed(4)} &nbsp;|&nbsp; |Z| = ${abs.toFixed(4)}<br>
+     Z_critical = ±1.96 (5%, two-tailed)<br>
+     <span style="color:${abs>1.96?'#c62828':'#2e7d32'}">${sig}</span>`;
+}
+
+function runABSolver(){
+  const f=(x,y)=>x+y;
+  let x=0,y=1,h=0.1;
+  const ys=[y],xs=[x],fs=[f(x,y)];
+  const rk4=(xi,yi)=>{
+    const k1=f(xi,yi),k2=f(xi+h/2,yi+h/2*k1),k3=f(xi+h/2,yi+h/2*k2),k4=f(xi+h,yi+h*k3);
+    return yi+h/6*(k1+2*k2+2*k3+k4);
+  };
+  for(let i=0;i<3;i++){x+=h;y=rk4(x-h,ys[ys.length-1]);xs.push(+x.toFixed(4));ys.push(+y.toFixed(6));fs.push(+f(x,y).toFixed(6));}
+  let tbl=`<table><thead><tr><th>Step</th><th>x</th><th>y (computed)</th><th>f(x,y)</th><th>Exact y=2eˣ−x−1</th><th>Error</th></tr></thead><tbody>`;
+  for(let i=0;i<4;i++){
+    const exact=2*Math.exp(xs[i])-xs[i]-1;
+    const err=Math.abs(ys[i]-exact);
+    tbl+=`<tr><td>${i===0?'Initial':'RK4-'+i}</td><td>${xs[i]}</td><td>${ys[i]}</td><td>${fs[i]}</td><td>${exact.toFixed(6)}</td><td>${err.toFixed(6)}</td></tr>`;
+  }
+  for(let n=3;n<6;n++){
+    const xn1=+((xs[n]+h).toFixed(4));
+    const pred=ys[n]+(h/24)*(55*fs[n]-59*fs[n-1]+37*fs[n-2]-9*fs[n-3]);
+    const fpred=f(xn1,pred);
+    const corr=ys[n]+(h/24)*(9*fpred+19*fs[n]-5*fs[n-1]+fs[n-2]);
+    const fcorr=f(xn1,corr);
+    xs.push(xn1);ys.push(+corr.toFixed(6));fs.push(+fcorr.toFixed(6));
+    const exact=2*Math.exp(xn1)-xn1-1;
+    const err=Math.abs(corr-exact);
+    tbl+=`<tr><td>AB4 (n=${n+1})</td><td>${xn1}</td><td>${corr.toFixed(6)}</td><td>${fcorr.toFixed(6)}</td><td>${exact.toFixed(6)}</td><td>${err.toFixed(6)}</td></tr>`;
+  }
+  tbl+=`</tbody></table>`;
+  document.getElementById('ab-solver-result').innerHTML=`<div class="card" style="margin-top:0"><h3>AB4 Iteration Table for dy/dx = x+y, y(0)=1</h3>${tbl}</div>`;
+}
+
+const quizData=[
+  {q:"In a large sample Z-test for difference of means, what minimum sample size is typically required?",opts:["n ≥ 10","n ≥ 20","n ≥ 30","n ≥ 50"],ans:2,topic:"Large Sample Test",rubric:"Conceptual Understanding"},
+  {q:"For a two-tailed Z-test at 5% significance level, the critical value is:",opts:["1.28","1.645","1.96","2.576"],ans:2,topic:"Large Sample Test",rubric:"Mathematical Formulation"},
+  {q:"SE for difference of means with known σ₁=3, n₁=100, σ₂=4, n₂=100 is:",opts:["0.35","0.50","0.25","0.70"],ans:1,topic:"Large Sample Test",rubric:"Numerical Accuracy"},
+  {q:"In ANOVA, what does SSE (Sum of Squares Error) represent?",opts:["Variation due to treatment","Variation due to random error","Total variation","Variation between groups"],ans:1,topic:"CRD/ANOVA",rubric:"Conceptual Understanding"},
+  {q:"In a one-way ANOVA with k=4 treatments and N=20 total observations, df_within =",opts:["3","16","19","4"],ans:1,topic:"CRD/ANOVA",rubric:"Mathematical Formulation"},
+  {q:"F_calc = MST/MSE. If F_calc = 8.5 and F_tab(3,16) = 3.24 at 5%, we should:",opts:["Fail to reject H₀","Reject H₀","Increase sample size","Use t-test instead"],ans:1,topic:"CRD/ANOVA",rubric:"Correct Test/ANOVA Procedure"},
+  {q:"Correction Factor (CF) in ANOVA is calculated as:",opts:["ΣTⱼ²/nⱼ","(Grand Total)²/N","ΣΣxᵢⱼ²","SST + SSE"],ans:1,topic:"CRD/ANOVA",rubric:"Mathematical Formulation"},
+  {q:"Adams-Bashforth 4th order method requires how many previous function values to compute the next step?",opts:["1","2","3","4"],ans:3,topic:"Adams-Bashforth",rubric:"Conceptual Understanding"},
+  {q:"The AB4 predictor formula coefficient for fₙ is:",opts:["9","19","37","55"],ans:3,topic:"Adams-Bashforth",rubric:"Mathematical Formulation"},
+  {q:"For the first 3 steps in AB4, which method is commonly used to generate starting values?",opts:["Euler method","Trapezoidal rule","Runge-Kutta 4th order","Milne's method"],ans:2,topic:"Adams-Bashforth",rubric:"Correct Test/ANOVA Procedure"},
+  {q:"The global truncation error order for Adams-Bashforth 4th order method is:",opts:["O(h)","O(h²)","O(h⁴)","O(h⁵)"],ans:2,topic:"Adams-Bashforth",rubric:"Numerical Accuracy"},
+  {q:"In the Adams-Moulton corrector, the coefficient for fₙ₊₁* (predicted value) is:",opts:["19","9","5","1"],ans:1,topic:"Adams-Bashforth",rubric:"Mathematical Formulation"},
+];
+
+let qIdx=0,score=0,answered=[];
+function initQuiz(){
+  qIdx=0;score=0;answered=new Array(quizData.length).fill(null);
+  renderQ();
+}
+function renderQ(){
+  const q=quizData[qIdx];
+  const pct=Math.round(qIdx/quizData.length*100);
+  let html=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+    <span style="font-size:13px;color:#388e3c;font-weight:600">${q.topic} · ${q.rubric}</span>
+    <span style="font-size:13px;color:#2e7d32">Q ${qIdx+1}/${quizData.length}</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+  <p style="font-size:16px;font-weight:600;color:#1b3a1f;margin:16px 0 12px">${q.q}</p>`;
+  q.opts.forEach((o,i)=>{
+    const a=answered[qIdx];
+    let cls='quiz-opt';
+    if(a!==null){if(i===q.ans)cls+=' correct';else if(i===a&&a!==q.ans)cls+=' wrong';}
+    html+=`<button class="${cls}" ${a!==null?'disabled':''} onclick="answerQ(${i})">${String.fromCharCode(65+i)}. ${o}</button>`;
+  });
+  if(answered[qIdx]!==null){
+    const correct=answered[qIdx]===q.ans;
+    html+=`<div style="margin-top:12px;padding:12px;border-radius:8px;background:${correct?'#e8f5e9':'#ffebee'};border:1px solid ${correct?'#66bb6a':'#ef9a9a'};font-size:13px;color:${correct?'#1b5e20':'#b71c1c'}">
+      ${correct?'Correct!':'Incorrect.'} Answer: <strong>${String.fromCharCode(65+q.ans)}. ${q.opts[q.ans]}</strong>
+    </div>`;
+  }
+  document.getElementById('quiz-container').innerHTML=html;
+  let nav=`<div style="display:flex;gap:8px;justify-content:space-between;align-items:center">
+    <button class="btn outline" style="color:#2e7d32" ${qIdx===0?'disabled':''} onclick="changeQ(-1)">← Prev</button>
+    <span style="font-size:13px;color:#388e3c">Score: ${score}/${quizData.filter((_,i)=>answered[i]===quizData[i].ans).length}</span>
+    ${qIdx<quizData.length-1?`<button class="btn" onclick="changeQ(1)">Next →</button>`:`<button class="btn amber" onclick="showFinalScore()">Finish Quiz</button>`}
+  </div>`;
+  document.getElementById('quiz-nav').innerHTML=nav;
+}
+function answerQ(i){
+  if(answered[qIdx]!==null)return;
+  answered[qIdx]=i;
+  if(i===quizData[qIdx].ans)score++;
+  renderQ();
+}
+function changeQ(d){qIdx=Math.max(0,Math.min(quizData.length-1,qIdx+d));renderQ();}
+function showFinalScore(){
+  const pct=Math.round(score/quizData.length*100);
+  const msg=pct>=80?'Distinction level! Excellent work.':pct>=60?'Good effort! Review the topics you missed.':'Keep studying – revisit the topic pages.';
+  document.getElementById('quiz-container').innerHTML=`<div class="score-box">
+    <div class="sc">${score}/${quizData.length}</div>
+    <div style="font-size:22px;font-weight:700;color:#388e3c;margin:8px 0">${pct}%</div>
+    <p style="font-size:15px;color:#1b5e20;margin:8px 0">${msg}</p>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:center">
+      <button class="btn" onclick="initQuiz()">Retake Quiz</button>
+      <button class="btn outline" style="color:#2e7d32" onclick="saveProgress()">Save Score</button>
+    </div>
+  </div>`;
+  document.getElementById('quiz-nav').innerHTML='';
+  saveScore(score,quizData.length);
+}
+
+const botKB=[
+  {k:['z-test','z test','z formula','difference of means','test statistic'],
+   a:'Z-test for difference of means: Z = (X̄₁ − X̄₂) / SE, where SE = √(σ₁²/n₁ + σ₂²/n₂). Use when both n₁ ≥ 30 and n₂ ≥ 30.'},
+  {k:['critical value','reject','h0','hypothesis','significance'],
+   a:'At 5% level: Two-tailed → Z_critical = ±1.96. One-tailed → ±1.645. If |Z_calc| > Z_critical, REJECT H₀. Otherwise, fail to reject H₀.'},
+  {k:['standard error','se formula'],
+   a:'SE = √(σ₁²/n₁ + σ₂²/n₂) when σ is known. Use sample s instead of σ when population std dev is unknown.'},
+  {k:['anova','anova table','f test','f statistic'],
+   a:'ANOVA Table:\n• SST (between) = Σ(Tⱼ²/nⱼ) − CF\n• SSE (within) = TSS − SST\n• F = MST/MSE = [SST/(k−1)] / [SSE/(N−k)]\nReject H₀ if F_calc > F_table.'},
+  {k:['mse','mean square error','mean square'],
+   a:'MSE = SSE/(N−k) — Mean Square Error. It estimates the variance due to random error (within groups). Smaller MSE means less unexplained variation.'},
+  {k:['crd','completely randomised'],
+   a:'CRD: Treatments are randomly assigned to all experimental units. It is the simplest experimental design. Use when all units are homogeneous.'},
+  {k:['cf','correction factor'],
+   a:'Correction Factor CF = (Grand Total)² / N = T²/N. It is subtracted from the raw SS to get corrected SS values.'},
+  {k:['adams bashforth','ab4','predictor','adams'],
+   a:'AB4 Predictor: yₙ₊₁* = yₙ + (h/24)[55fₙ − 59fₙ₋₁ + 37fₙ₋₂ − 9fₙ₋₃]\nUses last 4 f-values. Needs RK4 to generate starting values y₁, y₂, y₃.'},
+  {k:['corrector','adams moulton','am4'],
+   a:'AM4 Corrector: yₙ₊₁ = yₙ + (h/24)[9fₙ₊₁* + 19fₙ − 5fₙ₋₁ + fₙ₋₂]\nRefines the predictor value. fₙ₊₁* = f(xₙ₊₁, yₙ₊₁*).'},
+  {k:['error order','truncation','accuracy','global error'],
+   a:'AB4 has local truncation error O(h⁵) and global error O(h⁴). RK4 has the same global order. Smaller step size h gives better accuracy.'},
+  {k:['starter','starting values','rk4'],
+   a:'AB4 needs y₁, y₂, y₃ before it can start. These are computed using RK4 (Runge-Kutta 4th order) — a single-step method.'},
+  {k:['crd vs lsd','lsd','difference between'],
+   a:'CRD vs LSD:\n• CRD: No blocking. Units assumed homogeneous. df_error = N−k.\n• LSD (Latin Square): Controls two sources of variation (rows+columns). More complex design. CRD is simpler but less precise when experimental units vary.'},
+  {k:['rubric','marks','criteria','evaluation'],
+   a:'IA II Rubrics (40 marks total):\n1. Conceptual Understanding – 8 marks\n2. Mathematical Formulation – 8 marks\n3. Correct Test/ANOVA Procedure – 8 marks\n4. Numerical Accuracy & Interpretation – 8 marks\n5. Report, Presentation & Viva – 8 marks'},
+  {k:['viva','presentation','report'],
+   a:'For Viva: Be ready to explain (1) why you chose the test, (2) each formula, (3) how you computed each value, (4) your conclusion in plain language. Always interpret results in context of the problem.'},
+];
+
+function getBotReply(msg){
+  const m=msg.toLowerCase();
+  for(const item of botKB){
+    if(item.k.some(k=>m.includes(k)))return item.a;
+  }
+  return "I can help with: Z-test formulas, ANOVA tables, ANOVA procedure, Adams-Bashforth formula, critical values, MSE, starting values for AB4, CRD vs LSD, rubric marks, and viva tips. Try asking one of these!";
+}
+
+let chatInited=false;
+function initChat(){
+  if(chatInited)return;
+  chatInited=true;
+  addMsg('bot','Hello! I am your Study Bot. I can answer questions about Large Sample Z-test, CRD/ANOVA, and Adams-Bashforth 4th Order. Use the quick buttons below or type your question!');
+}
+function addMsg(role,text){
+  const div=document.createElement('div');
+  div.className=`msg ${role}`;
+  div.innerHTML=text.replace(/\n/g,'<br>');
+  document.getElementById('chat-msgs').appendChild(div);
+  document.getElementById('chat-msgs').scrollTop=9999;
+}
+function sendChat(){
+  const inp=document.getElementById('chat-in');
+  const msg=inp.value.trim();
+  if(!msg)return;
+  addMsg('user',msg);
+  inp.value='';
+  setTimeout(()=>addMsg('bot',getBotReply(msg)),400);
+}
+function quickAsk(q){addMsg('user',q);setTimeout(()=>addMsg('bot',getBotReply(q)),400);}
+
+function saveProgress(){
+  const data={timestamp:new Date().toLocaleString(),score:score,answeredCount:answered.filter(a=>a!==null).length};
+  localStorage.setItem('mathsIA2Progress',JSON.stringify(data));
+  alert('Progress saved!\n'+'Score: '+data.score+'/'+quizData.filter((_,i)=>answered[i]===quizData[i].ans).length+'\nSaved at: '+data.timestamp);
+}
+function saveScore(s,t){localStorage.setItem('mathsIA2Score',JSON.stringify({score:s,total:t,date:new Date().toLocaleString()}));}
+
+function exportPDF(){
+  const style=`<style>body{font-family:'Segoe UI',sans-serif;background:#fff;color:#1b3a1f;padding:20px}h1{color:#2e7d32}h2{color:#388e3c;border-bottom:2px solid #a5d6a7;padding-bottom:4px}table{border-collapse:collapse;width:100%}th{background:#2e7d32;color:#fff;padding:8px}td{padding:8px;border:1px solid #c8e6c9}.formula{background:#e8f5e9;padding:12px;margin:8px 0;font-family:monospace;border-left:4px solid #2e7d32}.step{border-left:4px solid #388e3c;padding:10px;background:#f1f8f1;margin:8px 0}</style>`;
+  const content=`<html><head><title>Study Notes</title>${style}</head><body>
+<h1>Statistical Methods Study Notes</h1>
+<p>Generated: ${new Date().toLocaleString()}</p>
+<h2>Topic 1: Large Sample Difference of Means (Z-Test)</h2>
+<p>Used to test if two large independent samples (n ≥ 30) have equal population means.</p>
+<h3>Key Formulae</h3>
+<div class="formula">Z = (X̄₁ − X̄₂) / SE</div>
+<div class="formula">SE = √(σ₁²/n₁ + σ₂²/n₂)</div>
+<h3>Critical Values</h3>
+<table><tr><th>α</th><th>Two-tailed</th><th>One-tailed</th></tr>
+<tr><td>5%</td><td>±1.96</td><td>±1.645</td></tr>
+<tr><td>1%</td><td>±2.576</td><td>±2.326</td></tr></table>
+
+<h2>Topic 2: CRD – ANOVA</h2>
+<p>Tests equality of multiple group means using F-statistic. H₀: μ₁ = μ₂ = ... = μₖ</p>
+<div class="formula">CF = T²/N | TSS = Σx² − CF | SST = Σ(Tⱼ²/nⱼ) − CF | SSE = TSS − SST</div>
+<div class="formula">F = MST/MSE = [SST/(k−1)] / [SSE/(N−k)]</div>
+<table><tr><th>Source</th><th>SS</th><th>df</th><th>MS</th><th>F</th></tr>
+<tr><td>Between</td><td>SST</td><td>k−1</td><td>MST</td><td>MST/MSE</td></tr>
+<tr><td>Within (Error)</td><td>SSE</td><td>N−k</td><td>MSE</td><td>—</td></tr>
+<tr><td>Total</td><td>TSS</td><td>N−1</td><td>—</td><td>—</td></tr></table>
+
+<h2>Topic 3: Adams-Bashforth 4th Order Method</h2>
+<p>Multi-step predictor-corrector for solving dy/dx = f(x,y). Needs RK4 starter for y₁,y₂,y₃.</p>
+<div class="formula">Predictor: yₙ₊₁* = yₙ + (h/24)[55fₙ − 59fₙ₋₁ + 37fₙ₋₂ − 9fₙ₋₃]</div>
+<div class="formula">Corrector: yₙ₊₁ = yₙ + (h/24)[9fₙ₊₁* + 19fₙ − 5fₙ₋₁ + fₙ₋₂]</div>
+
+<h2>Rubric (40 Marks)</h2>
+<table><tr><th>Criterion</th><th>Marks</th></tr>
+<tr><td>Conceptual Understanding</td><td>8</td></tr>
+<tr><td>Mathematical Formulation</td><td>8</td></tr>
+<tr><td>Correct Test/ANOVA Procedure</td><td>8</td></tr>
+<tr><td>Numerical Accuracy and Interpretation</td><td>8</td></tr>
+<tr><td>Report, Presentation and Viva</td><td>8</td></tr>
+<tr><td><strong>Total</strong></td><td><strong>40</strong></td></tr></table>
+</body></html>`;
+  const blob=new Blob([content],{type:'text/html'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='StudyNotes.html';a.click();
+  URL.revokeObjectURL(url);
+}
+
+(function facts(){
+  const data=[
+    {topic:'Z-Test',text:'The Z-test was popularized by statistician <strong>Karl Pearson</strong> in the early 1900s. Today it quietly powers A/B tests behind every app you use — from Netflix recommendations to Google search results.'},
+    {topic:'Z-Test',text:'Thanks to the <strong>Central Limit Theorem</strong>, even if your data is skewed or messy, the average of large enough samples always forms a perfect bell curve — making the Z-test surprisingly universal.'},
+    {topic:'Z-Test',text:'A Z-score of <strong>1.96</strong> might look arbitrary, but it marks the exact point where only 5% of a normal distribution lies in the tails — the gold standard cutoff scientists have used for over a century.'},
+    {topic:'CRD / ANOVA',text:'ANOVA was invented by <strong>Ronald A. Fisher</strong> in the 1920s while he was analyzing crop yield data at Rothamsted Research Station — the same kind of problem in your fertilizer example!'},
+    {topic:'CRD / ANOVA',text:'Without ANOVA, comparing 5 groups would require <strong>10 separate t-tests</strong>, inflating your false-positive rate to over 40%. ANOVA does it all in one clean F-test, keeping error under control.'},
+    {topic:'CRD / ANOVA',text:'The F-distribution is named after Fisher himself. An F-value near <strong>1.0</strong> means treatment variation equals random noise — the higher it climbs above 1, the more real the effect.'},
+    {topic:'Adams-Bashforth',text:'John Couch Adams (of Adams-Bashforth fame) also used numerical methods to <strong>predict the position of Neptune</strong> before the planet was ever directly observed — in 1846!'},
+    {topic:'Adams-Bashforth',text:'The AB4 method is used in real-time <strong>flight simulators and orbital mechanics</strong> software. Its multi-step design means it can solve complex differential equations in milliseconds.'},
+    {topic:'Adams-Bashforth',text:'The predictor coefficients <strong>55, −59, +37, −9</strong> aren\'t magic — they come from fitting a polynomial through the last 4 slope values and integrating it exactly forward one step.'},
+  ];
+  let cur=0, timer;
+  const ticker=document.getElementById('facts-ticker');
+  const dotsEl=document.getElementById('facts-dots');
+
+  // build dots
+  data.forEach((_,i)=>{
+    const d=document.createElement('span');
+    d.className='facts-dot'+(i===0?' active':'');
+    d.onclick=()=>showFact(i,true);
+    dotsEl.appendChild(d);
+  });
+
+  function showFact(idx,manual){
+    if(manual)clearInterval(timer);
+    ticker.classList.remove('visible');
+    setTimeout(()=>{
+      cur=idx;
+      const f=data[idx];
+      ticker.innerHTML=`<span class="fact-topic">${f.topic}</span>${f.text}`;
+      ticker.classList.add('visible');
+      document.querySelectorAll('.facts-dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
+    },300);
+    if(manual)timer=setInterval(autoNext,5000);
+  }
+
+  function autoNext(){showFact((cur+1)%data.length,false);}
+  showFact(0,false);
+  timer=setInterval(autoNext,5000);
+})();
+
+(function leaves(){
+  const c=document.getElementById('leaves-bg');
+  const ctx=c.getContext('2d');
+  function resize(){c.width=window.innerWidth;c.height=window.innerHeight;}
+  resize();window.addEventListener('resize',resize);
+  const leafColors=['#81c784','#66bb6a','#4caf50','#a5d6a7','#388e3c','#c8e6c9'];
+  class Leaf{
+    constructor(){this.reset(true);}
+    reset(init){
+      this.x=Math.random()*c.width;
+      this.y=init?Math.random()*c.height:-20;
+      this.size=8+Math.random()*14;
+      this.speed=0.4+Math.random()*0.8;
+      this.sway=Math.random()*2-1;
+      this.swaySpeed=0.005+Math.random()*0.01;
+      this.angle=Math.random()*Math.PI*2;
+      this.rotSpeed=(Math.random()-0.5)*0.03;
+      this.color=leafColors[Math.floor(Math.random()*leafColors.length)];
+      this.opacity=0.3+Math.random()*0.4;
+      this.t=Math.random()*100;
+    }
+    draw(){
+      ctx.save();
+      ctx.globalAlpha=this.opacity;
+      ctx.translate(this.x,this.y);
+      ctx.rotate(this.angle);
+      ctx.fillStyle=this.color;
+      ctx.beginPath();
+      ctx.ellipse(0,0,this.size/2,this.size,0,0,Math.PI*2);
+      ctx.fill();
+      ctx.strokeStyle=this.color+'88';
+      ctx.lineWidth=0.5;
+      ctx.beginPath();ctx.moveTo(0,-this.size);ctx.lineTo(0,this.size);ctx.stroke();
+      ctx.restore();
+    }
+    update(){
+      this.t+=this.swaySpeed;
+      this.x+=Math.sin(this.t)*this.sway;
+      this.y+=this.speed;
+      this.angle+=this.rotSpeed;
+      if(this.y>c.height+30)this.reset(false);
+    }
+  }
+  const N=32;
+  const leafArr=Array.from({length:N},()=>new Leaf());
+  function frame(){
+    ctx.clearRect(0,0,c.width,c.height);
+    leafArr.forEach(l=>{l.update();l.draw();});
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+</script>
+</body>
+</html>
